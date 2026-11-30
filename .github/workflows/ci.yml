@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.11 is what the Pi container runs; 3.13 is what most of us have locally.
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+      - name: Install dependencies
+        run: uv pip install -r requirements-dev.txt
+      - name: Lint
+        run: ruff check .
+      - name: Import smoke test
+        run: python -c "import main, web_server, controller, control_api, operator_client, pose"
+      - name: Tests
+        run: pytest -v
