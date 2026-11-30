@@ -61,6 +61,9 @@ class FakeOperator:
     def joint_jog_stop(self):
         return self._record("joint_stop")
 
+    def request_telemetry(self):
+        return self._record("request_telemetry")
+
     def send_command(self, command, payload=b""):
         return self._record("send", command, payload)
 
